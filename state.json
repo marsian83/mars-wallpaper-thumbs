@@ -1,0 +1,88 @@
+{
+ "repos": {
+  "AngelJumbo/gruvbox-wallpapers": {
+   "folders": [
+    ""
+   ],
+   "tree": "a403bfce623a28ee3c2ead4e33f2f747a6bdaedc"
+  },
+  "Apeiros-46B/everforest-walls": {
+   "folders": [
+    ""
+   ],
+   "tree": "8f538b4e34a880748a471dc4c7aade6e29982417"
+  },
+  "SleepyCatHey/CozyPixels": {
+   "folders": [
+    "Catppuccin"
+   ],
+   "tree": "e5eec73772ee690fccbbf279cf5a2dff15887bda"
+  },
+  "archimedes64/rose-pine-wallpapers": {
+   "folders": [
+    ""
+   ],
+   "tree": "e96012944f4fdc0c14800692d63af204d4f9e6b3"
+  },
+  "axax-loll/macchiato-wallpapers": {
+   "folders": [
+    ""
+   ],
+   "tree": "a438f18f1ed787773821fc11bd8b8b128b98fd9a"
+  },
+  "dharmx/walls": {
+   "folders": [
+    "",
+    "monochrome",
+    "outrun"
+   ],
+   "tree": "e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8"
+  },
+  "krishna4a6av/Wallpapers": {
+   "folders": [
+    "Oxocarbon"
+   ],
+   "tree": "aa01193c864a1c175d3c44d1c0f4c4f62f3c61de"
+  },
+  "linuxdotexe/nordic-wallpapers": {
+   "folders": [
+    ""
+   ],
+   "tree": "7a8e3bcabafbefd1c5b19229841b9bf377a4b765"
+  },
+  "orangci/walls-catppuccin-mocha": {
+   "folders": [
+    ""
+   ],
+   "tree": "7bfdf10d16ad3a689f9f0cf3a0930da3d1a245a8"
+  },
+  "rose-pine/wallpapers": {
+   "folders": [
+    ""
+   ],
+   "tree": "5231136a4c03c027bad61f9a9d775f23feb1e5d9"
+  },
+  "theistic/nordic-wallpapers": {
+   "folders": [
+    ""
+   ],
+   "tree": "336b3cf183f877e8a5129e05520a03ba455e61d4"
+  },
+  "yukazakiri/themed-wallpapers": {
+   "folders": [
+    "dracula",
+    "tokyo-moon",
+    "tokyo-storm"
+   ],
+   "tree": "3f9a052e0ff14bd680742f1927a6e8dbf1e030a8"
+  }
+ },
+ "failed": {
+  "11b603e4a0251507e20e5c65c5487a3de038bef2": "2026-12-02",
+  "84de44cafd3512f365af8fa9286e9dc5edcb0d6b": "2026-12-02",
+  "8d88e26825873c2112bc55fdeb229f7891b0f77b": "2026-12-02",
+  "a34cb424e58bbc7dce5ed9ba62a49e86bcc72979": "2026-12-02",
+  "bae8db754e69823816f0f20755d4262aad71694a": "2026-12-02"
+ },
+ "squashed": "2026-12-02"
+}

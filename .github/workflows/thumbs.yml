@@ -1,0 +1,131 @@
+name: thumbs
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      squash:
+        description: Squash thumbs/ to the pictures the collections hold now
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thumbs
+  cancel-in-progress: false
+
+env:
+  CORE: dotfiles/src/mars-shell/core
+
+jobs:
+  thumbs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+        with:
+          path: data
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Note the commit a squash may replace
+        id: base
+        run: echo "sha=$(git -C data rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the dotfiles (the maker and the default collections)
+        uses: actions/checkout@v4
+        with:
+          repository: marsian83/dotfiles
+          ssh-key: ${{ secrets.DOTFILES_DEPLOY_KEY }}
+          path: dotfiles
+          fetch-depth: 1
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/mars-shell/core/
+            /theme/base.toml
+            /theme/schemes/
+
+      - name: Drop the dotfiles credentials before any third-party code runs
+        working-directory: dotfiles
+        run: |
+          key=$(git config --local --get core.sshCommand | sed -n 's/.* -i "\$RUNNER_TEMP\/\([^"]*\)".*/\1/p')
+          test -n "$key"
+          git config --local --unset-all core.sshCommand
+          git config --local --unset-all http.https://github.com/.extraheader || test $? -eq 5
+          rm "$RUNNER_TEMP/$key"
+          rm -f "$RUNNER_TEMP/${key}_known_hosts"
+
+      - name: Install Rust stable
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Restore the cargo cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ${{ env.CORE }}/target
+          key: cargo-thumbs-${{ runner.os }}-${{ hashFiles('dotfiles/src/mars-shell/core/Cargo.lock') }}
+          restore-keys: cargo-thumbs-${{ runner.os }}-
+
+      - name: Build mars-wallpaper-thumbs
+        working-directory: ${{ env.CORE }}
+        run: cargo build --release --locked -p mars-wallpaper-thumbs
+
+      - name: Decide whether this is a squash run
+        id: squash
+        env:
+          ASKED: ${{ inputs.squash }}
+        run: |
+          last=$(jq -r '.squashed // empty' data/state.json 2>/dev/null || true)
+          if [ "$ASKED" = true ] || [ -z "$last" ] ||
+            [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -ge $(( 30 * 86400 )) ]; then
+            echo "squash=--squash" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Make the missing thumbnails
+        id: make
+        timeout-minutes: 90
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          "$CORE/target/release/mars-wallpaper-thumbs" dotfiles/theme data ${{ steps.squash.outputs.squash }}
+
+      - name: Commit new thumbnails
+        if: ${{ !cancelled() && (steps.squash.outputs.squash == '' || steps.make.outcome != 'success') }}
+        working-directory: data
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p thumbs
+          git add --ignore-removal thumbs
+          if [ -f state.json ]; then git add state.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Thumbnails of $(date -u +%F)"
+            git push -q "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:main
+          fi
+
+      - name: Squash to the thumbnails still named
+        if: ${{ steps.squash.outputs.squash != '' && steps.make.outcome == 'success' }}
+        working-directory: data
+        env:
+          TOKEN: ${{ github.token }}
+          BASE: ${{ steps.base.outputs.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p thumbs
+          git add -A thumbs state.json
+          commit=$(git commit-tree "$(git write-tree)" -m "Thumbnails the collections of $(date -u +%F) hold")
+          git push -q --force-with-lease="refs/heads/main:$BASE" \
+            "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" "$commit:refs/heads/main"
