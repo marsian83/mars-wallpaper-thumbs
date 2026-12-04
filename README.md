@@ -33,3 +33,17 @@ The workflow reads the dotfiles with a read-only deploy key (secret `DOTFILES_DE
 removed from the runner as soon as the checkout is done. Neither checkout keeps a credential:
 the run's write token reaches git only in the steps that push, so the build and the picture
 downloads never have it on disk.
+
+## Artists
+
+The pictures belong to their artists. These thumbnails are small previews that link back to
+the collection a picture comes from; Mars downloads the full picture from that collection
+itself and never hosts it here.
+
+If one of your pictures is here, [open an issue](https://github.com/marsian83/mars-wallpaper-thumbs/issues)
+and say which one and what you'd like:
+
+- **Take it down**: we drop it from the collection list, and its thumbnail goes at the next
+  run.
+- **Credit**: tell us the name you want shown, and a link if you like. We'll work out how
+  Mars shows it next to your picture.
