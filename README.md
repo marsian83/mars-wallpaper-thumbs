@@ -3,7 +3,7 @@
 Preview thumbnails of the wallpaper collections Mars offers by default, so Settings shows
 them without asking a third-party image service. Nothing here is edited by hand: the `thumbs`
 workflow refreshes it every day from the collections named in
-[marsian83/dotfiles](https://github.com/marsian83/dotfiles) (`theme/base.toml`'s `recolour`
+[Mars](https://github.com/marsian83/mars) (`theme/base.toml`'s `recolour`
 and each `theme/schemes/*.toml`'s `wallpapers`).
 
 - **Thumbnails**: JPEGs that cover 480×300 and keep the picture's shape (never enlarged),
@@ -12,7 +12,7 @@ and each `theme/schemes/*.toml`'s `wallpapers`).
   (`AB` is the hash's first two characters). A changed picture has a new hash, so a
   thumbnail never goes stale; until the next run makes it, Settings shrinks the original
   itself, with the same code, so both look the same.
-- **Maker**: `mars-wallpaper-thumbs`, a Rust binary in the dotfiles
+- **Maker**: `mars-wallpaper-thumbs`, a Rust binary in Mars
   (`src/mars-shell/core/wallthumbs`), built by the workflow from a sparse checkout. It shares
   the collection rules, the picture listing and the shrink with Mars itself.
 - **Runs**: `state.json` keeps each collection repo's tree hash and the folders asked for; a
@@ -29,7 +29,7 @@ and each `theme/schemes/*.toml`'s `wallpapers`).
   why in a warning on the run; the next squash is 30 days later as usual. The squash pushes
   only if `main` is still the commit the run started from.
 
-The workflow reads the dotfiles with a read-only deploy key (secret `DOTFILES_DEPLOY_KEY`),
+The workflow reads Mars with a read-only deploy key (secret `DOTFILES_DEPLOY_KEY`),
 removed from the runner as soon as the checkout is done. Neither checkout keeps a credential:
 the run's write token reaches git only in the steps that push, so the build and the picture
 downloads never have it on disk.
